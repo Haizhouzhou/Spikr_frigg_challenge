@@ -1,0 +1,8 @@
+{
+  "primary_mode": "statement_cest",
+  "generated_modes": [
+    "statement_cest",
+    "sample_offset_compat"
+  ],
+  "values_shifted_between_modes": false
+}

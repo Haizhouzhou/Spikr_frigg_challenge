@@ -1,0 +1,3 @@
+weather_mode,policy
+strict_no_weather,"Drops weather, weather proxies, weather regimes, and weather interaction columns before fold training/scoring."
+weather_archive_assumption,Retains forecast-like weather features and reports that historical weather availability comes from the May 2026 archive.

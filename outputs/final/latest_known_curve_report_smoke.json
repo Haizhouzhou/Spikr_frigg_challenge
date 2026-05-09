@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "zone": "DE-LU",
+      "latest_price_timestamp_utc_in_prices_file": "2026-05-06 23:00:00+00:00",
+      "latest_legal_delivery_curve_used": "True",
+      "previous_known_curve_available_at_utc": "2026-05-09 21:59:00+00:00",
+      "row_count_in_curve": 24,
+      "missing_hours": 0,
+      "whether_curve_reaches_expected_legal_latest_date": false,
+      "note": "Current clean prices do not reach the expected final legal curve; final refresh should improve this if APIs succeed."
+    },
+    {
+      "zone": "ES",
+      "latest_price_timestamp_utc_in_prices_file": "2026-05-06 23:00:00+00:00",
+      "latest_legal_delivery_curve_used": "True",
+      "previous_known_curve_available_at_utc": "2026-05-09 21:59:00+00:00",
+      "row_count_in_curve": 24,
+      "missing_hours": 0,
+      "whether_curve_reaches_expected_legal_latest_date": false,
+      "note": "Current clean prices do not reach the expected final legal curve; final refresh should improve this if APIs succeed."
+    }
+  ]
+}

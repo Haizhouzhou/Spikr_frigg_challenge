@@ -1,0 +1,100 @@
+open_meteo_historical_forecast:
+  source_name: Open-Meteo Historical Forecast API
+  type: weather_forecast_archive
+  auth_env: null
+  planned_use: Weather forecast features and audit of forecast availability.
+  final_model_allowed: true
+  license_risk: low
+  priority: high
+  notes: Public API. Store frozen snapshots with fetched_at_utc and available_at_utc before cleaning.
+open_meteo_live_forecast:
+  source_name: Open-Meteo Live Forecast API
+  type: weather_forecast
+  auth_env: null
+  planned_use: Target-window weather forecast features.
+  final_model_allowed: true
+  license_risk: low
+  priority: high
+  notes: Future-valid rows are allowed only when available_at_utc is <= AS_OF_UTC.
+energy_charts:
+  source_name: Fraunhofer Energy-Charts API
+  type: electricity_prices_generation
+  auth_env: null
+  planned_use: Historical prices and generation context where coverage allows.
+  final_model_allowed: true
+  license_risk: medium
+  priority: high
+  notes: Audit endpoint coverage before selecting final columns.
+omie:
+  source_name: OMIE
+  type: market_prices
+  auth_env: null
+  planned_use: Spanish day-ahead market price history.
+  final_model_allowed: true
+  license_risk: medium
+  priority: high
+  notes: May require manual download into data_raw/omie or scripted file endpoint updates.
+mibgas:
+  source_name: MIBGAS
+  type: gas_market_index
+  auth_env: null
+  planned_use: Daily gas proxy for fuel-cost features.
+  final_model_allowed: true
+  license_risk: medium
+  priority: medium
+  notes: Keep as daily proxy; do not infer unavailable intraday information.
+ember:
+  source_name: Ember
+  type: long_term_generation_demand
+  auth_env: EMBER_API_KEY
+  planned_use: Long-term monthly/yearly context only.
+  final_model_allowed: true
+  license_risk: medium
+  priority: low
+  notes: Not intended for short-horizon leakage-sensitive signals.
+eurostat:
+  source_name: Eurostat
+  type: public_statistics
+  auth_env: null
+  planned_use: Long-term macro and energy context.
+  final_model_allowed: true
+  license_risk: low
+  priority: low
+  notes: Use only already-published historical releases.
+esios_ree:
+  source_name: ESIOS REE
+  type: spanish_system_data
+  auth_env: ESIOS_TOKEN
+  planned_use: Optional connectivity and Spanish system-data audit.
+  final_model_allowed: true
+  license_risk: medium
+  priority: low
+  notes: Token-gated. First pass tests connectivity only.
+electricity_maps_audit:
+  source_name: Electricity Maps
+  type: audit_only_power_system_data
+  auth_env: ELECTRICITY_MAPS_TOKEN
+  planned_use: Audit-only source comparison by default.
+  final_model_allowed: false
+  license_risk: high
+  priority: audit
+  notes: Exclude from final model outputs unless ALLOW_ELECTRICITY_MAPS_FINAL=true is explicitly set.
+entsoe_optional:
+  source_name: ENTSO-E Transparency Platform
+  type: electricity_market_system_data
+  auth_env: ENTSOE_API_KEY
+  planned_use: Optional connectivity test and fallback market data audit.
+  final_model_allowed: true
+  license_risk: medium
+  priority: low
+  notes: Token-gated. Avoid writing securityToken values to any output.
+eraa_2025_manual:
+  source_name: ERAA 2025 Manual Downloads
+  type: adequacy_assessment_archive
+  auth_env: null
+  planned_use: Manual long-term scenario inventory and optional inputs.
+  final_model_allowed: true
+  license_risk: medium
+  priority: low
+  notes: Inventory zip files without bulk extraction.
+

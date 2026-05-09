@@ -1,0 +1,5 @@
+zone,candidate_family,candidate_name,weighted_score,model_path,feature_set,quantile,accepted,reason
+DE-LU,lgbm_delta,de_lu_F5_q0_48_delta,13.138667162511766,/home/haizhe/Electricity_Price/Spikr/models/lgbm/de_lu_F5_q0_48_delta.txt,F5,0.48,True,beats baseline
+DE-LU,baseline,B3_12w_transition_prior,16.910165718981933,,,0.45,True,best validated baseline
+ES,lgbm_delta,es_F3_q0_42_delta,6.47189537007659,/home/haizhe/Electricity_Price/Spikr/models/lgbm/es_F3_q0_42_delta.txt,F3,0.42,True,beats baseline
+ES,baseline,B4_robust_blended_transition_prior,8.515957080975559,,,0.45,True,best validated baseline

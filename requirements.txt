@@ -1,0 +1,12 @@
+pandas
+numpy
+requests
+pyyaml
+python-dotenv
+entsoe-py
+pyarrow
+fastparquet
+holidays
+lightgbm
+scikit-learn
+matplotlib

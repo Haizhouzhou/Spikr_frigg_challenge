@@ -1,0 +1,28 @@
+{
+  "smoke": true,
+  "selected": {
+    "DE-LU": {
+      "zone": "DE-LU",
+      "candidate_family": "baseline",
+      "candidate_name": "B0_168h_seasonal_naive",
+      "weighted_score": 16.460867336309526,
+      "model_path": null,
+      "feature_set": null,
+      "quantile": 0.45,
+      "accepted": true,
+      "reason": "best validated baseline"
+    },
+    "ES": {
+      "zone": "ES",
+      "candidate_family": "baseline",
+      "candidate_name": "B0_168h_seasonal_naive",
+      "weighted_score": 7.217842038690476,
+      "model_path": null,
+      "feature_set": null,
+      "quantile": 0.45,
+      "accepted": true,
+      "reason": "best validated baseline"
+    }
+  },
+  "rule": "Use LightGBM only if weighted q=0.45 validation beats best transition/seasonal baseline."
+}

@@ -1,0 +1,2 @@
+"""Spikr offline hackathon package."""
+

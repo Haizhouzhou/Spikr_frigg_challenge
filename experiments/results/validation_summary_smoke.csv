@@ -1,0 +1,4 @@
+zone,candidate_family,candidate_name,weighted_score,model_path,feature_set,quantile,accepted,reason
+DE-LU,baseline,B0_168h_seasonal_naive,16.460867336309526,,,0.45,True,best validated baseline
+DE-LU,lgbm_delta,de_lu_F2_q0_45_delta,30.964397365493745,/home/haizhe/Electricity_Price/Spikr/models/lgbm/de_lu_F2_q0_45_delta_smoke.txt,F2,0.45,False,did not beat best baseline
+ES,baseline,B0_168h_seasonal_naive,7.217842038690476,,,0.45,True,best validated baseline

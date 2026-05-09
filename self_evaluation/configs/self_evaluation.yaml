@@ -1,0 +1,23 @@
+run_defaults:
+  smoke_run_id: smoke
+  full_run_id_env: RUN_ID
+weather_modes:
+  strict_no_weather:
+    description: Drop weather, weather proxy/regime, and weather interaction columns.
+  weather_archive_assumption:
+    description: Retain forecast-like weather features and disclose May 2026 archive availability.
+selected_configs:
+  DE-LU:
+    family: lgbm_delta
+    feature_set: F5
+    quantile: 0.48
+    model_name: de_lu_F5_q0_48_delta
+  ES:
+    family: lgbm_delta
+    feature_set: F3
+    quantile: 0.42
+    model_name: es_F3_q0_42_delta
+full_run_command: |
+  RUN_ID=$(date -u +%Y%m%dT%H%M%SZ)
+  ~/bin/claim_best_immediate_resource.sh --mode cpu \
+    "cd /home/haizhe/Electricity_Price/Spikr && RUN_ID=$RUN_ID bash self_evaluation/scripts/run_self_eval_cpu.sh"

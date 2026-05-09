@@ -1,0 +1,8 @@
+{
+  "feature_policy": "/home/haizhe/Electricity_Price/Spikr/self_evaluation/model_sheet/feature_policy.csv",
+  "gates": "/home/haizhe/Electricity_Price/Spikr/self_evaluation/model_sheet/gates.csv",
+  "global_model_sheet_summary": "/home/haizhe/Electricity_Price/Spikr/self_evaluation/outputs/model_sheet/model_sheet_self_eval_summary.md",
+  "model_sheet": "/home/haizhe/Electricity_Price/Spikr/self_evaluation/model_sheet/model_sheet.md",
+  "run_id": "20260508T012641Z",
+  "selected_config_table": "/home/haizhe/Electricity_Price/Spikr/self_evaluation/model_sheet/selected_config_table.csv"
+}

@@ -1,0 +1,8 @@
+{
+  "smoke": true,
+  "prediction": "/home/haizhe/Electricity_Price/Spikr/outputs/final/Spikr_predictions_smoke.csv",
+  "notebook": "/home/haizhe/Electricity_Price/Spikr/notebooks/Spikr_model.ipynb",
+  "data_zip": "/home/haizhe/Electricity_Price/Spikr/outputs/final/Spikr_data_smoke.zip",
+  "submission_zip": "/home/haizhe/Electricity_Price/Spikr/outputs/final/Spikr_submission_smoke.zip",
+  "data_file_count": 28
+}

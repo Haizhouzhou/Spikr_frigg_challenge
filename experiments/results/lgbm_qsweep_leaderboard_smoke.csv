@@ -1,0 +1,2 @@
+zone,model_name,feature_set,quantile,model_path,feature_count,recent_spring_mondays,recent_mondays,all_mondays,rolling_all_days,last_30_days,weighted_score,pinball_q045,mae,rmse,bias,overprediction_frequency,underprediction_frequency
+DE-LU,de_lu_F2_q0_45_delta,F2,0.45,/home/haizhe/Electricity_Price/Spikr/models/lgbm/de_lu_F2_q0_45_delta_smoke.txt,73,33.69218619092075,33.69218619092075,33.69218619092075,20.053242063785707,20.053242063785707,30.964397365493742,20.053242063785707,43.52389805047491,73.7662595458598,-34.17413922903496,0.2066115702479339,0.7933884297520661

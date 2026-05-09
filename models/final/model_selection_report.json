@@ -1,0 +1,28 @@
+{
+  "smoke": false,
+  "selected": {
+    "DE-LU": {
+      "zone": "DE-LU",
+      "candidate_family": "lgbm_delta",
+      "candidate_name": "de_lu_F5_q0_48_delta",
+      "weighted_score": 13.138667162511766,
+      "model_path": "/home/haizhe/Electricity_Price/Spikr/models/lgbm/de_lu_F5_q0_48_delta.txt",
+      "feature_set": "F5",
+      "quantile": 0.48,
+      "accepted": true,
+      "reason": "beats baseline"
+    },
+    "ES": {
+      "zone": "ES",
+      "candidate_family": "lgbm_delta",
+      "candidate_name": "es_F3_q0_42_delta",
+      "weighted_score": 6.47189537007659,
+      "model_path": "/home/haizhe/Electricity_Price/Spikr/models/lgbm/es_F3_q0_42_delta.txt",
+      "feature_set": "F3",
+      "quantile": 0.42,
+      "accepted": true,
+      "reason": "beats baseline"
+    }
+  },
+  "rule": "Use LightGBM only if weighted q=0.45 validation beats best transition/seasonal baseline."
+}

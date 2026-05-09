@@ -1,0 +1,5 @@
+dataset,output_path
+prices,/home/haizhe/Electricity_Price/Spikr/data/prices.parquet
+weather,/home/haizhe/Electricity_Price/Spikr/data/weather.parquet
+fuel,/home/haizhe/Electricity_Price/Spikr/data/fuel_features.parquet
+long_term,/home/haizhe/Electricity_Price/Spikr/data/long_term_scenario_inputs.parquet

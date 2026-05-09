@@ -1,0 +1,5 @@
+weather_mode,zone,recommendation,zone_decision,lgbm_score,best_baseline_score,best_baseline,failed_gates
+strict_no_weather,DE-LU,KEEP_LGBM,KEEP_LGBM,14.830577384225569,16.14100691813973,B3_12w_transition_prior,
+strict_no_weather,ES,KEEP_LGBM,KEEP_LGBM,7.095786686073849,8.215021438341752,B1_latest_known_curve,
+weather_archive_assumption,DE-LU,KEEP_LGBM,KEEP_LGBM,11.31614570794446,16.14100691813973,B3_12w_transition_prior,
+weather_archive_assumption,ES,KEEP_LGBM,KEEP_LGBM,6.487014695911951,8.215021438341752,B1_latest_known_curve,
