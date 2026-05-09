@@ -18,8 +18,6 @@ A market-aware, offline-reproducible probabilistic forecasting system for the Fr
 
 ![Spikr architecture](docs/figures/spikr_architecture.png)
 
-> Architecture figure placeholder. Add `docs/figures/spikr_architecture.png` after pushing the README.
-
 ## Why This Approach
 
 Day-ahead electricity prices are not smooth time series. They are regime-dependent market clearing outcomes driven by load, renewable availability, fuel costs, imports, outages, calendar effects, and strategic bidding. DE-LU and ES also respond differently: DE-LU is more exposed to wind and residual-load regimes, while ES has stronger solar-midday and evening-ramp structure.
