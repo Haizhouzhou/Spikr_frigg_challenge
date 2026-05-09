@@ -1,6 +1,6 @@
 # Notebook Quality Report
 
-Generated: 2026-05-10T01:42:53+02:00
+Generated: 2026-05-10T01:50:40+02:00
 
 ## Final notebook
 
@@ -12,6 +12,8 @@ Generated: 2026-05-10T01:42:53+02:00
 - Default modes: `RUN_FULL_TRAINING = False`, `RUN_SELF_EVALUATION = False`, `RUN_LONG_TERM_DEMO = True`, `FAST_MODE = True`
 - Stable notebook cell IDs: present
 - Repository import path setup: present (`ROOT` is inserted into `sys.path`)
+- Rendered notebook outputs: present in the main notebook (`18` output-bearing code cells)
+- Model retraining in notebook: disabled by default and not executed
 
 ## Naming audit
 
@@ -58,6 +60,7 @@ All requested notebook sections are present:
 - In-memory prediction reproduction is present and mirrors the final prediction script from frozen `experiments/results/lgbm_eval_predictions.csv` plus the selected-model report without writing `outputs/final/`.
 - Final CSV snapshot equality check is present against `data/final_prediction_snapshot.csv` when available.
 - Nbconvert execution passed in conda `elec`; executed notebook has no error outputs.
+- Main notebook is executed in place, and `outputs/final/Spikr_model_executed.ipynb` is an identical executed copy.
 
 ## Final package artifact hashes
 
