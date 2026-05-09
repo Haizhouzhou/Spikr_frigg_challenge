@@ -14,6 +14,10 @@ A market-aware, offline-reproducible probabilistic forecasting system for the Fr
 - Reproducibility: final notebook runs offline from `data/` only; no API calls are needed for judging.
 - Final deliverables: predictions CSV, notebook, data zip, and submission zip under `outputs/final/`.
 
+## Reviewer Run Path
+
+For judging, use the lightweight offline path: run `notebooks/Spikr_model.ipynb` from the repository root and validate `outputs/final/Spikr_predictions.csv`. The notebook reads local files under `data/`, validates the final CSV, and explains the optional full research and self-evaluation paths without rerunning the 140-model q-sweep by default.
+
 ## Architecture
 
 ![Spikr architecture](docs/figures/spikr_architecture.png)
