@@ -1,177 +1,255 @@
-# Spikr — Leakage-Safe Day-Ahead Electricity Price Forecasting for DE-LU and ES
+# Spikr — Market-Aware Day-Ahead Power Price Forecasting
+The system combines latest-known market curves, weather-driven residual-load proxies, fuel signals, transition baselines, and zone-specific LightGBM quantile models.
 
-A market-aware, offline-reproducible probabilistic forecasting system for the Frigg Challenge, optimized for asymmetric q=0.45 pinball loss and designed to scale from D+2 operational forecasts to long-term structural scenarios.
+ # [Interactive demo](https://spikr-pi.vercel.app/)
 
-## At A Glance
+<img width="1847" height="1007" alt="image" src="https://github.com/user-attachments/assets/e621a6ad-b2fe-482c-8ba5-f696b90c2a9e" />
+Webapp link: (https://spikr-pi.vercel.app/)
 
-- Forecast target: DE-LU and ES Day-Ahead Auction electricity prices.
-- Final window: 24 hourly slots, 2026-05-11T00:00:00Z through 2026-05-11T23:00:00Z.
-- Local export window: 2026-05-11T02:00:00+02:00 through 2026-05-12T01:00:00+02:00.
-- Core idea: predict the transition from the latest legally known DAA curve instead of forecasting absolute prices from scratch.
-- Model: LightGBM quantile delta models, selected against robust transition-prior baselines B0-B5.
-- Validation: 228 historical windows, 912 zone/weather-mode folds, 0 leakage failures.
-- Result: selected LightGBM models beat the strongest transition baseline in both zones under the primary strict-no-weather interpretation.
-- Reproducibility: final notebook runs offline from `data/` only; no API calls are needed for judging.
-- Final deliverables: predictions CSV, notebook, data zip, and submission zip under `outputs/final/`.
 
-## Reviewer Run Path
+The core idea is simple:
 
-For judging, use the lightweight offline path: run `notebooks/Spikr_model.ipynb` from the repository root and validate `outputs/final/Spikr_predictions.csv`. The notebook reads local files under `data/`, validates the final CSV, and explains the optional full research and self-evaluation paths without rerunning the 140-model q-sweep by default.
+```text
+forecast target price = latest legally known DAA curve + learned transition delta
+````
 
-## Architecture
+This lets the model use the most recent legal market state without leaking the unknown target auction.
 
 ![Spikr architecture](docs/figures/spikr_architecture.png)
 
-## Why This Approach
+---
 
-Day-ahead electricity prices are not smooth time series. They are regime-dependent market clearing outcomes driven by load, renewable availability, fuel costs, imports, outages, calendar effects, and strategic bidding. DE-LU and ES also respond differently: DE-LU is more exposed to wind and residual-load regimes, while ES has stronger solar-midday and evening-ramp structure.
+## What to Review
 
-The official task is a D+2-style Monday forecast. At that horizon, the latest legally available DAA curve is a highly informative market-state anchor: it already encodes recent scarcity, bidding behavior, renewable surprises, and marginal technology expectations. Spikr therefore models the hour-by-hour transition from that known curve to the target day, rather than asking a model to relearn the absolute price level from raw covariates alone.
+The main judging artifacts are:
 
-The challenge score uses asymmetric q=0.45 pinball loss, which makes overprediction slightly more expensive than underprediction. The submitted central forecast is therefore not a generic median; it is selected as a conservative central forecast with zone-specific q-star tuning:
+```text
+outputs/final/Spikr_predictions.csv
+notebooks/Spikr_model.ipynb
+outputs/final/Spikr_data.zip
+```
 
-| Zone | Selected model | Feature set | q-star |
-|---|---|---:|---:|
-| DE-LU | `lgbm_delta` | F5 | 0.48 |
-| ES | `lgbm_delta` | F3 | 0.42 |
+The notebook is the primary technical artifact. It runs offline, reads only from `data/`, validates the final CSV, explains the methodology, and shows the DE-LU vs ES model comparison.
 
-## Forecasting System
+If `data/` is not present after cloning the repository, recreate it from the provided data zip:
 
-Spikr is built as a horizon-aware forecasting stack.
+```bash
+unzip outputs/final/Spikr_data.zip -d .
+```
 
-**Short-term operational expert**
+Then run:
 
-- Previous-known-curve transition features from legal historical DAA prices.
-- Calendar structure: hour, weekday, month, holiday-like timing, and target-window geometry.
-- Legal price lags and rolling transition summaries.
-- Open-Meteo forecast/weather features.
-- Weather-derived renewable and residual-load proxies.
-- MIBGAS gas proxy for thermal marginal-price pressure.
-- LightGBM quantile delta model trained separately for DE-LU and ES.
+```bash
+python -m src.scripts.05_validate_data
+python -m src.validate_submission outputs/final/Spikr_predictions.csv
 
-**Baseline safety layer**
+jupyter nbconvert --to notebook --execute notebooks/Spikr_model.ipynb \
+  --output outputs/final/Spikr_model_executed.ipynb
+```
 
-Spikr carries strong transition-prior baselines B0-B5, including latest-known-curve, 4-week and 12-week transition priors, robust blended priors, and same-weekday rolling profiles. These baselines are not cosmetic: the selected LightGBM model is accepted only when it beats the strongest baseline on causal historical folds.
+---
 
-**Model selector**
+## Forecasting Strategy
 
-The short-term selector compares the learned delta model against transition baselines under q=0.45-oriented validation. Final selected models were:
+Spikr treats the evaluation as a short-term market-transition problem, not as a generic time-series extrapolation problem.
 
-- DE-LU: `lgbm_delta / F5 / q0.48`.
-- ES: `lgbm_delta / F3 / q0.42`.
+At the official forecast cutoff, the target DAA prices are unknown, but recent legal auction curves are available. We use those curves as market-state anchors and model the transition into the target day.
 
-**Long-term branch**
+The short-term stack uses:
 
-The repository also contains a structural/seasonal branch using Ember, Eurostat, and ERAA scenario context. This branch supports qualitative and arbitrary-horizon reasoning, but it does not affect the official 24-hour forecast.
+* latest legally known DAA curve features,
+* legal price lags and rolling price statistics,
+* calendar and local-hour structure,
+* Open-Meteo weather features,
+* weather-derived wind, solar, load, and residual-load proxies,
+* MIBGAS gas-price proxy,
+* LightGBM quantile delta models,
+* robust transition-prior baselines.
 
-**Timestamp export**
+The submitted central forecast is optimized for the challenge’s asymmetric `q = 0.45` pinball loss, where overprediction is penalized more than underprediction.
 
-The modeling surface is UTC internally. The final CSV is exported in local Europe/Berlin CEST strings for the competition contract.
+Final selected models:
 
-## Same-Feature-Vocabulary Rule
+| Zone  | Model        | Feature set | Selected central quantile |
+| ----- | ------------ | ----------: | ------------------------: |
+| DE-LU | `lgbm_delta` |          F5 |                      0.48 |
+| ES    | `lgbm_delta` |          F3 |                      0.42 |
 
-DE-LU and ES use identical feature columns and formulas. The project deliberately avoids giving one zone an easier feature surface than the other. Instead, separate learned models estimate different market responses to the same information set.
+---
 
-| Feature family | Expected DE-LU role | Expected ES role |
-|---|---|---|
-| Wind and residual load | Strong scarcity and negative-price regime signal | Useful, but usually secondary to solar/ramp effects |
-| Solar and ramp structure | Important around low-load/high-renewable hours | Strong midday price compression and evening ramp signal |
-| Gas proxy | Thermal marginal level and evening scarcity anchor | Thermal marginal level, especially outside solar hours |
-| Previous-known DAA curve | Market-state anchor and volatility reference | Market-state anchor and curve-shape reference |
-| Calendar | Shared hourly, weekday, spring, and Monday structure | Shared hourly, weekday, spring, and Monday structure |
+## Same Feature Vocabulary, Different Market Responses
 
-## Data Stack
+The challenge requires both zones to use the same feature types. Spikr enforces the same feature columns and formulas for DE-LU and ES, then trains separate models so the learned market responses can differ.
 
-| Data layer | Source | Role | Final model use |
-|---|---|---|---|
-| DAA prices | ENTSO-E | Target, lags, known curves | yes |
-| Weather | Open-Meteo | Forecast features | yes |
-| Gas | MIBGAS | Fuel proxy | yes |
-| ES cross-check | OMIE | Price validation/fallback | cross-check |
-| Backup price data | Energy-Charts | Fallback | backup |
-| Long-term context | Ember, Eurostat, ERAA | Structural scenarios | long-term only |
-| Private benchmark | Electricity Maps | Excluded | no |
+| Feature family           | DE-LU interpretation                           | ES interpretation                                      |
+| ------------------------ | ---------------------------------------------- | ------------------------------------------------------ |
+| Previous-known DAA curve | Market-state and volatility anchor             | Market-state and curve-shape anchor                    |
+| Wind / residual load     | Strong low-price and negative-price signal     | Useful, but less dominant than solar                   |
+| Solar / ramp structure   | Important during high-renewable low-load hours | Central to midday compression and evening rebound      |
+| Gas proxy                | Thermal marginal-cost and scarcity signal      | Important outside solar hours and during evening ramps |
+| Calendar                 | Shared weekday/hourly structure                | Shared weekday/hourly structure                        |
 
-The final notebook reads from `data/` only. API calls were used only to create frozen local snapshots during acquisition and are not required for reproduction. Electricity Maps is excluded from final model data because of ML-training and redistribution risk.
+The notebook includes a direct feature-column equality check for the two zones.
 
-Data volume in the final offline surface:
+---
 
-- `prices.parquet`: 41,207 rows.
-- `weather.parquet`: 41,328 rows.
-- `fuel_features.parquet`: 1,224 rows.
-- `long_term_ember.parquet`: 1,953 rows.
-- `long_term_eurostat.parquet`: 17,903 rows.
-- Full model matrix build: 843 target days, 40,464 training rows, 105 shared features.
-- LightGBM q-sweep: 140 models trained in the research pipeline.
+## Data Surface
 
-## Leakage Control And Reproducibility
+The final model and notebook use frozen local data. APIs were used only to create reproducible snapshots before packaging.
 
-Spikr treats timing as a first-class modeling constraint.
+| Layer                | Source                | Role                                  |
+| -------------------- | --------------------- | ------------------------------------- |
+| Day-ahead prices     | ENTSO-E               | target, lags, previous-known curves   |
+| Weather              | Open-Meteo            | forecast features and weather proxies |
+| Gas proxy            | MIBGAS                | fuel-price signal                     |
+| ES price cross-check | OMIE                  | validation / fallback                 |
+| Backup price data    | Energy-Charts         | cross-check / fallback                |
+| Long-term context    | Ember, Eurostat, ERAA | structural scenario branch            |
+| Private benchmark    | Electricity Maps      | excluded from final model data        |
 
-- Legal rows satisfy `available_at_utc <= simulated_as_of_utc`.
-- Historical self-evaluation excludes the official 2026-05-11 target date.
-- Target-day actual prices are never used as features.
-- Final notebook execution is offline from `data/` only.
-- Weather availability is reported in two modes:
-  - `strict_no_weather`: removes weather and weather-derived columns for the most conservative causal interpretation.
-  - `weather_archive_assumption`: retains forecast-like weather features and discloses the archive availability assumption.
-- Final artifacts passed validation, package unzip checks, and SHA256 integrity comparison after self-evaluation.
+Electricity Maps is excluded from final matrices and the data zip because of ML-training and redistribution-risk considerations.
 
-This means the validation story is not just a leaderboard estimate; it is an audit trail for what was knowable at forecast time.
+Final offline data surface:
 
-## Validation And Self-Evaluation
+| File                         |   Rows |
+| ---------------------------- | -----: |
+| `prices.parquet`             | 41,207 |
+| `weather.parquet`            | 41,328 |
+| `fuel_features.parquet`      |  1,224 |
+| `long_term_ember.parquet`    |  1,953 |
+| `long_term_eurostat.parquet` | 17,903 |
 
-Primary interpretation mode: `strict_no_weather`.
+Research matrix:
 
-| Zone | Best baseline pinball | LGBM pinball | Improvement |
-|---|---:|---:|---:|
-| DE-LU | 16.1410 | 14.8306 | 8.1% |
-| ES | 8.2150 | 7.0958 | 13.6% |
+```text
+843 target days
+40,464 training rows
+105 shared features
+140 LightGBM models trained during q-sweep
+```
+
+---
+
+## Validation
+
+We did not rely on random splits. The final model was tested on historical challenge-like windows with causal cutoff logic.
 
 Self-evaluation summary:
 
-- 228 unique historical windows.
-- 912 zone/weather-mode folds.
-- 0 leakage failures.
-- Overprediction frequency: DE-LU 0.464, ES 0.433.
-- Interval coverage: DE-LU 0.844, ES 0.887.
-- Analog envelope: DE-LU 100.0% inside, ES 95.8% inside using 39 analog days.
-- Final self-evaluation recommendation: `KEEP_FINAL_LGBM_MODELS`.
+```text
+228 historical windows
+912 zone/weather-mode folds
+0 leakage failures
+```
 
-The intervals are below a nominal 95% target and should be interpreted as useful uncertainty bands rather than fully calibrated 95% prediction intervals. The primary competition objective is central-forecast pinball loss, where the selected LightGBM models beat the best transition baseline in both zones.
+Primary interpretation mode:
+
+```text
+strict_no_weather
+```
+
+| Zone  | Best baseline pinball | LGBM pinball | Improvement |
+| ----- | --------------------: | -----------: | ----------: |
+| DE-LU |               16.1410 |      14.8306 |        8.1% |
+| ES    |                8.2150 |       7.0958 |       13.6% |
+
+Additional checks:
+
+| Metric                                |  DE-LU |    ES |
+| ------------------------------------- | -----: | ----: |
+| Overprediction frequency              |  0.464 | 0.433 |
+| Interval coverage                     |  0.844 | 0.887 |
+| Final forecast inside analog envelope | 100.0% | 95.8% |
+
+Final self-evaluation recommendation:
+
+```text
+KEEP_FINAL_LGBM_MODELS
+```
+
+The interval coverage is below the nominal 95% target, so we treat the bands as useful uncertainty intervals rather than fully calibrated 95% coverage guarantees. The primary optimized metric is the central `q = 0.45` pinball loss.
+
+---
+
+## Leakage Controls
+
+Spikr’s core timing rule is:
+
+```text
+available_at_utc <= simulated_as_of_utc
+```
+
+The pipeline prevents:
+
+* target-day actual prices as features,
+* post-cutoff data in historical folds,
+* private benchmark data in final matrices,
+* leakage from the official evaluation day into self-evaluation,
+* different feature vocabularies across DE-LU and ES.
+
+Weather is reported under two modes:
+
+| Mode                         | Meaning                                                               |
+| ---------------------------- | --------------------------------------------------------------------- |
+| `strict_no_weather`          | most conservative causal interpretation                               |
+| `weather_archive_assumption` | uses archived forecast-like weather features with explicit disclosure |
+
+The final notebook runs offline and validates the prediction CSV directly.
+
+---
+
+## Horizon-Aware Design
+
+The official 24-hour forecast uses the short-term operational branch.
+
+The repository also includes a long-term structural branch for the “tomorrow to twenty years” requirement. It uses Ember, Eurostat, and ERAA context to build seasonal and scenario-based forecasts with uncertainty that widens over horizon.
+
+This long-term branch is separate from the evaluated 24-hour prediction. It is included to show how the same system can degrade gracefully when granular short-term signals are unavailable.
+
+---
 
 ## Repository Layout
 
 ```text
 Spikr/
-  data/              offline inputs used by the final notebook
-  data_raw/          frozen acquisition snapshots, not notebook inputs
-  data_raw_audit/    source audits, manifests, and coverage reports
-  notebooks/         final notebook and notebook execution artifacts
-  outputs/           fallback, reports, and final submission artifacts
-  self_evaluation/   causal historical fold evaluation suite
-  src/               data, feature, model, validation, and packaging code
-  models/            trained research/final model artifacts
-  experiments/       model selection and experimental outputs
-  plan/              planning and project notes
+  data_cleaning/      data preparation scripts
+  docs/figures/       architecture and visual assets
+  experiments/        model-selection and validation outputs
+  models/             trained research/final model artifacts
+  notebooks/          final reproducible notebook
+  outputs/            final predictions, data zip, and submission zip
+  plan/               planning and methodology notes
+  self_evaluation/    historical causal evaluation suite
+  src/                data, feature, model, validation, and packaging code
+  tests/              project tests
 ```
 
-The final submission zip contains `Spikr_predictions.csv`, `Spikr_model.ipynb`, and `Spikr_data.zip`. The data zip contains the offline `data/` surface and metadata needed by the notebook. Raw acquisition folders, self-evaluation outputs, model artifacts, experiments, and development logs are repository evidence, but they are not required inside the final submission package.
+Important generated artifacts:
 
-## How To Reproduce
+```text
+outputs/final/Spikr_predictions.csv
+notebooks/Spikr_model.ipynb
+outputs/final/Spikr_data.zip
+outputs/final/Spikr_submission.zip
+```
 
-Reproduce and validate the final notebook/package from frozen local data:
+---
+
+## Reproduction Commands
+
+### Lightweight judge path
 
 ```bash
-cd ~/Electricity_Price/Spikr
+unzip outputs/final/Spikr_data.zip -d .
 
 python -m src.scripts.05_validate_data
 python -m src.validate_submission outputs/final/Spikr_predictions.csv
+
 jupyter nbconvert --to notebook --execute notebooks/Spikr_model.ipynb \
   --output outputs/final/Spikr_model_executed.ipynb
 ```
 
-Rerun the full research pipeline, including model-matrix construction, baselines, q-sweep, model selection, prediction, and package build:
+### Full research pipeline
 
 ```bash
 python -m src.scripts.16_build_historical_model_matrices
@@ -182,17 +260,19 @@ python -m src.scripts.21_predict_eval_window
 python -m src.scripts.23_build_submission_package
 ```
 
-The first block is the judging-oriented offline reproduction path. The second block is the full research pipeline and will retrain or regenerate artifacts.
+The lightweight path is intended for judging. The full pipeline rebuilds the research artifacts.
+
+---
 
 ## Self-Evaluation
 
-The self-evaluation suite is separate from the final submission package. It reads existing `data/` matrices, never calls live APIs, and writes only under `self_evaluation/`.
+The self-evaluation suite is separate from the final submission package. It reads existing `data/` matrices, does not call APIs, and writes only under `self_evaluation/`.
 
 ```bash
 .venv_selfeval/bin/python -m pytest -q self_evaluation/tests
 ```
 
-The full LightGBM self-evaluation was run on Slurm CPU resources and produced reports under:
+Reports are available under:
 
 ```text
 self_evaluation/outputs/reports/
@@ -200,32 +280,32 @@ self_evaluation/outputs/tables/
 self_evaluation/model_sheet/
 ```
 
-Current validation status:
-
-- Main project tests: 10 passed.
-- Self-evaluation tests: 9 passed.
-- Final CSV validates.
-- Final notebook executed offline successfully.
-- Package unzip validation passed.
-- Final artifacts were unchanged after self-evaluation by SHA256 comparison.
-
-## Final Deliverables
+Status:
 
 ```text
-outputs/final/Spikr_predictions.csv
-notebooks/Spikr_model.ipynb
-outputs/final/Spikr_data.zip
-outputs/final/Spikr_submission.zip
+Main project tests: 10 passed
+Self-evaluation tests: 9 passed
+Final CSV validation: passed
+Offline notebook execution: passed
+Package unzip validation: passed
+SHA256 final-artifact integrity after self-evaluation: passed
 ```
+
+---
 
 ## Limitations
 
-- Prediction intervals undercovered relative to a nominal 95% target; central q=0.45 pinball performance is the primary optimized objective.
-- DE-LU solar-noon and high-volatility regimes remain the hardest slices.
-- The MVP short-term model does not include a direct ES hydro-reservoir feature.
-- The long-term branch is structural and scenario-oriented; it is not a precise 20-year hourly oracle.
-- A final refresh close to deadline can improve latest-curve features if the competition process allows rerunning the acquisition and packaging pipeline.
+* Prediction intervals undercovered relative to a nominal 95% target.
+* DE-LU solar-noon and high-volatility regimes remain the hardest slices.
+* The short-term MVP does not include a direct Spanish hydro-reservoir feature.
+* The long-term branch is structural and scenario-oriented; it is not a precise twenty-year hourly oracle.
+* A final legal data refresh close to the deadline can improve latest-known-curve features if the competition process allows it.
 
-## Why Judges Should Care
+---
 
-Spikr is not just a fitted model. It is an operational electricity-market forecasting system that respects market timing, audits leakage, explains zone differences, compares against serious transition baselines, produces probabilistic forecasts, and can be handed over and rerun offline. The design is deliberately practical: use the latest legal market curve as the live-score anchor, let zone-specific LightGBM models learn the transition, and keep enough baselines and audits around the model to know when it should be trusted.
+## The work
+
+Spikr is designed as a handover-ready forecasting workflow, not just a fitted model. It combines market timing, causal validation, robust baselines, zone-specific learned responses, probabilistic forecasts, and offline reproducibility.
+
+The result is a system that can produce the required 24-hour forecast, explain why DE-LU and ES behave differently, and extend the same architecture toward longer-horizon structural scenari
+```
